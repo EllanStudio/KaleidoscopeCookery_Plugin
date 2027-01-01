@@ -1,0 +1,14 @@
+name: Build 1.3.0-prod Source
+
+on:
+  push:
+    branches: [1.3.0-prod]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/1.3.0-prod'
+    uses: ./.github/workflows/build-prod-source.yml

@@ -1,0 +1,97 @@
+name: Build Cookery production artifacts
+
+on:
+  # build-plugin.yml calls this workflow on every push to 1.3.0-prod.
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cookery:
+    if: github.ref == 'refs/heads/1.3.0-prod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Temurin 21
+        id: jdk21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Temurin 25
+        id: jdk25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build the plugin and run available tests
+        env:
+          JDK21_HOME: ${{ steps.jdk21.outputs.path }}
+          JAVA_HOME: ${{ steps.jdk25.outputs.path }}
+        run: |
+          set -euo pipefail
+          test -x "$JDK21_HOME/bin/javac"
+          test -x "$JAVA_HOME/bin/javac"
+          chmod +x gradlew
+          # The unused compileOnly scanner 1.1 is unavailable from the configured repositories.
+          cat > "$RUNNER_TEMP/omit-unused.init.gradle" <<'GRADLE'
+          gradle.beforeProject { p ->
+              p.configurations.configureEach {
+                  exclude group: 'net.momirealms', module: 'sparrow-reflection-proxy-scanner'
+              }
+          }
+          GRADLE
+          ./gradlew clean shadowJar test \
+            --no-daemon --no-configuration-cache --console=plain \
+            -Porg.gradle.java.installations.paths="$JDK21_HOME,$JAVA_HOME" \
+            -Dorg.gradle.java.installations.auto-download=false \
+            -Porg.gradle.java.installations.auto-download=false \
+            -I "$RUNNER_TEMP/omit-unused.init.gradle"
+
+      - name: Verify JAR and archive tracked source and CraftEngine files
+        run: |
+          set -euo pipefail
+          jar=build/libs/KaleidoscopeCookeryPlugin-1.3.0.jar
+          test -s "$jar"
+          unzip -tq "$jar"
+          git archive --format=zip -o build/Kaleidoscope.zip HEAD Kaleidoscope
+          git archive --format=tar.gz --prefix=kc-source-1.3.0-prod/ \
+            -o build/kc-source-1.3.0-prod-src.tar.gz HEAD
+          mkdir -p build/reports
+          sha256sum "$jar" build/Kaleidoscope.zip build/kc-source-1.3.0-prod-src.tar.gz \
+            | tee build/reports/SHA256SUMS
+
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: EllanStudio-Cookery-1.3.0-prod-jar
+          path: build/libs/KaleidoscopeCookeryPlugin-1.3.0.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload source and CraftEngine pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: EllanStudio-Cookery-1.3.0-prod-source-and-pack
+          path: |
+            build/kc-source-1.3.0-prod-src.tar.gz
+            build/Kaleidoscope.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EllanStudio-Cookery-1.3.0-prod-reports
+          path: build/reports/
+          if-no-files-found: warn
+          retention-days: 30
