@@ -909,7 +909,7 @@ public class TrashCanController extends FurnitureController {
     }
 
     @Override
-    public <T extends FurnitureController> FurnitureTicker<T> createFurnitureTicker() {
+    public FurnitureTicker createFurnitureTicker() {
         return null;
     }
 

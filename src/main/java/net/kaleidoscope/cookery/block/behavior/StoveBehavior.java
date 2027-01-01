@@ -221,7 +221,7 @@ public class StoveBehavior extends BukkitBlockBehavior implements EntityBlock {
             Object fluidState = BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.getFluidState(aboveBlockState);
             if (fluidState != null) {
                 Object fluidType = FluidStateProxy.INSTANCE.getType(fluidState);
-                if (fluidType == FluidsProxy.WATER || fluidType == FluidsProxy.FLOWING_WATER) {
+                if (fluidType == FluidsProxy.WATER || fluidType == FluidsProxy.INSTANCE.getFlowingWater()) {
                     extinguishStove(level, blockPos, state);
                 }
             }

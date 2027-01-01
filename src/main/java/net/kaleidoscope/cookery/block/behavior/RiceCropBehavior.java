@@ -144,7 +144,7 @@ public final class RiceCropBehavior extends BukkitBlockBehavior
     // 分流与源水是两个不同的 Fluid 实例 只比 WATER 会把流动的水判成没水 稻子就种不下去
     private static boolean isWater(Object level, Object pos) {
         Object type = FluidStateProxy.INSTANCE.getType(BlockGetterProxy.INSTANCE.getFluidState(level, pos));
-        return type == FluidsProxy.WATER || type == FluidsProxy.FLOWING_WATER;
+        return type == FluidsProxy.WATER || type == FluidsProxy.INSTANCE.getFlowingWater();
     }
 
     // 含水方块必须自己排水流 tick

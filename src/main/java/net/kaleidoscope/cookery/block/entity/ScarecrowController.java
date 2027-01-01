@@ -265,12 +265,11 @@ public final class ScarecrowController extends FurnitureController {
 
 
     @Override
-    @SuppressWarnings("unchecked")
-    public <T extends FurnitureController> FurnitureTicker<T> createFurnitureTicker() {
+    public FurnitureTicker createFurnitureTicker() {
         if (!this.behavior.parrotPerch) {
             return null;
         }
-        return (FurnitureTicker<T>) (FurnitureTicker<ScarecrowController>) (furniture, controller) -> controller.tickPerch();
+        return new net.kaleidoscope.cookery.compat.FurnitureTickAdapter(this::tickPerch);
     }
 
     private void tickPerch() {
@@ -396,6 +395,11 @@ public final class ScarecrowController extends FurnitureController {
     }
 
     @Override
+    public InteractionResult handlePlayerHit(Player player, FurnitureHitBox hitBox) {
+        return onPlayerHit(player, hitBox);
+    }
+
+    // CE 26.9.x override
     public InteractionResult onPlayerHit(Player player, FurnitureHitBox hitBox) {
         releasePerch();
         return InteractionResult.PASS;

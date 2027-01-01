@@ -482,8 +482,8 @@ public class MillstoneController extends FurnitureController {
     }
 
     @Override
-    public <T extends FurnitureController> FurnitureTicker<T> createFurnitureTicker() {
-        return createTickerHelper((f, controller) -> this.tick());
+    public FurnitureTicker createFurnitureTicker() {
+        return new net.kaleidoscope.cookery.compat.FurnitureTickAdapter(this::tick);
     }
 
     private World getBukkitWorld() {
