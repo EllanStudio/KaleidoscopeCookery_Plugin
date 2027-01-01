@@ -259,7 +259,7 @@ config_factory#shaped_recipes:
         - "LLL"
       ingredients:
         L: minecraft:leather
-        S: minecraft:nether_star
+        S: minecraft:amethyst_shard
       result: kaleidoscopecookery:transmutation_lunch_bag
     - id: craft_sickle
       pattern:

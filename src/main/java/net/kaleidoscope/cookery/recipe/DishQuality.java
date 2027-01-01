@@ -20,6 +20,15 @@ public enum DishQuality {
         this.color = color;
     }
 
+    public int servings(int base, int limit) {
+        int multiplier = switch (this) {
+            case SUPERB -> 3;
+            case EXCELLENT -> 2;
+            case STANDARD, POOR -> 1;
+        };
+        return (int) Math.min(limit, (long) base * multiplier);
+    }
+
     public double ratio() {
         return ratio;
     }

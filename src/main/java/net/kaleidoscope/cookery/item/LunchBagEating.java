@@ -58,20 +58,55 @@ public final class LunchBagEating {
                 () -> cancelIfNotEating(bukkitPlayer), null, START_GRACE_TICKS, bukkitPlayer);
     }
 
-    // 吃完一口 扣掉第一格的一个并结算营养 直接把收纳态写回手上
-    // 不走 restore 扫背包 免得和原版正在进行的物品栏改动抢同一个物品
-    public static void finish(org.bukkit.entity.Player bukkitPlayer, EquipmentSlot hand, Item eating) {
-        Item food = LunchBagContents.removeOne(eating);
-        if (!ItemUtils.isEmpty(food)) {
-            applyNutrition(bukkitPlayer, food);
-            KaleidoscopeAdvancements.recordEvent(bukkitPlayer, "use_transmutation_lunch_bag");
-        }
+    public static boolean canBegin(Player player, Item bag) {
+        return ((org.bukkit.entity.Player) player.platformPlayer()).getFoodLevel() < MAX_FOOD_LEVEL
+                || LunchBagContents.read(bag).stream().anyMatch(LunchBagContents::isPotion);
+    }
+
+    private static MealPlan.Slot slot(Item item) {
+        if (LunchBagContents.isPotion(item)) return new MealPlan.Slot(item.count(), 0, true);
+        JsonElement json = item.getComponentAsJson(FOOD_COMPONENT);
+        if (!(json instanceof JsonObject props)) return new MealPlan.Slot(0, 0, false);
+        return new MealPlan.Slot(item.count(), props.has("nutrition") ? props.get("nutrition").getAsInt() : 0, false);
+    }
+
+    public static void finish(org.bukkit.entity.Player player, EquipmentSlot hand, Item eating) {
         Item bag = LunchBagContents.toBagForm(eating);
-        if (ItemUtils.isEmpty(bag)) {
-            return;
+        if (ItemUtils.isEmpty(bag)) return;
+        List<Item> contents = LunchBagContents.read(bag);
+        int[] amounts = MealPlan.select(player.getFoodLevel(), contents.stream().map(LunchBagEating::slot).toList());
+        List<Item> meal = new java.util.ArrayList<>();
+        for (int i = 0; i < amounts.length; i++) {
+            if (amounts[i] == 0) continue;
+            Item item = contents.get(i);
+            meal.add(item.copyWithCount(amounts[i]));
+            item.shrink(amounts[i]);
         }
-        bukkitPlayer.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
-        bukkitPlayer.updateInventory();
+        // Commit contents before any callbacks from effects, remainders or advancements.
+        LunchBagContents.write(bag, contents);
+        player.getInventory().setItem(hand, ItemStackUtils.getBukkitStack(bag));
+        player.updateInventory();
+        if (meal.isEmpty()) return;
+        Player cePlayer = net.momirealms.craftengine.bukkit.api.BukkitAdaptor.adapt(player);
+        for (Item item : meal) {
+            boolean potion = LunchBagContents.isPotion(item);
+            var carrier = potion ? net.momirealms.craftengine.core.util.Key.of("minecraft:glass_bottle")
+                    : net.kaleidoscope.cookery.recipe.DishCarriers.of(item.id());
+            for (int j = 0; j < item.count(); j++) {
+                if (potion) drink(player, ItemStackUtils.getBukkitStack(item));
+                else applyNutrition(player, item);
+                if (carrier != null) InventoryUtils.give(cePlayer, InventoryUtils.createOrEmpty(carrier));
+            }
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_BURP, BURP_VOLUME, BURP_PITCH);
+        KaleidoscopeAdvancements.recordEvent(player, "use_transmutation_lunch_bag");
+    }
+
+    private static void drink(org.bukkit.entity.Player player, ItemStack item) {
+        if (!(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) return;
+        var base = meta.getBasePotionType();
+        if (base != null) base.getPotionEffects().forEach(player::addPotionEffect);
+        meta.getCustomEffects().forEach(player::addPotionEffect);
     }
 
     // 把玩家身上所有进食态换回收纳态 松手 切槽 重进服都走这里
@@ -116,7 +151,6 @@ public final class LunchBagEating {
         if (!(json instanceof JsonObject properties)) {
             return;
         }
-        bukkitPlayer.playSound(bukkitPlayer.getLocation(), Sound.ENTITY_PLAYER_BURP, BURP_VOLUME, BURP_PITCH);
         int nutrition = properties.has("nutrition") ? properties.get("nutrition").getAsInt() : 0;
         float saturation = properties.has("saturation") ? properties.get("saturation").getAsFloat() : 0f;
         int level = Math.min(bukkitPlayer.getFoodLevel() + nutrition, MAX_FOOD_LEVEL);

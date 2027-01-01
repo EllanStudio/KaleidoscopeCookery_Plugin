@@ -40,7 +40,7 @@ public class TransmutationLunchBagBehavior extends ItemBehavior {
         if (player.isSecondaryUseActive()) {
             return fill(player, hand, bag);
         }
-        if (LunchBagContents.isEmpty(bag)) {
+        if (LunchBagContents.isEmpty(bag) || !LunchBagEating.canBegin(player, bag)) {
             return InteractionResult.PASS;
         }
         LunchBagEating.begin(player, hand, bag);

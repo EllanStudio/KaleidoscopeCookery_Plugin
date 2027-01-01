@@ -9,12 +9,14 @@ import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.util.VersionHelper;
 
 public final class KitchenShovel {
+    private static final Key SHOVELS = Key.of("kaleidoscopecookery:kitchen_shovel");
     private static final String OIL_TAG = "has_oil";
 
     private KitchenShovel() {}
 
     public static boolean is(Item item, Key shovelItem) {
-        return ItemMatch.is(item, shovelItem) || isLegacy(item);
+        return ItemMatch.is(item, shovelItem) || isLegacy(item)
+                || (!ItemUtils.isEmpty(item) && net.kaleidoscope.cookery.api.ItemTags.instance().matches(SHOVELS, item));
     }
 
     public static boolean isLegacy(Item item) {
@@ -39,7 +41,8 @@ public final class KitchenShovel {
 
     public static void setHasOil(Item item, boolean hasOil, Key shovelModel, Key oilModel) {
         item.setTag(hasOil, ItemKeys.NAMESPACE, OIL_TAG);
-        if (VersionHelper.isOrAbove1_21_2) {
+        // Tagged third-party tools own their model. The oil flag alone is sufficient.
+        if (VersionHelper.isOrAbove1_21_2 && ItemMatch.is(item, shovelModel)) {
             item.itemModel((hasOil ? oilModel : shovelModel).asString());
         }
     }

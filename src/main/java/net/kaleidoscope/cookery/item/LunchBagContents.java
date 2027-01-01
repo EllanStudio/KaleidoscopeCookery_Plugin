@@ -24,7 +24,7 @@ import java.util.List;
 public final class LunchBagContents {
     private LunchBagContents() {}
 
-    public static final int MAX_SLOTS = 16;
+    public static final int MAX_SLOTS = 24;
 
     public static boolean isLunchBag(Item item) {
         return ItemMatch.is(item, ItemKeys.TRANSMUTATION_LUNCH_BAG);
@@ -57,13 +57,15 @@ public final class LunchBagContents {
         return target;
     }
 
-    // 接收任意食物（带 minecraft:food 组件），但不接收饭袋自身
+    public static boolean isPotion(Item item) {
+        return ItemMatch.is(item, Key.of("minecraft:potion"));
+    }
+
     public static boolean canAdd(Item food) {
-        if (ItemUtils.isEmpty(food) || isLunchBag(food) || isEatingForm(food)) {
-            return false;
-        }
-        JsonElement foodComp = food.getComponentAsJson(DataComponentTypes.byId(DataComponentKeys.FOOD));
-        return foodComp != null && !foodComp.isJsonNull();
+        if (ItemUtils.isEmpty(food) || isLunchBag(food) || isEatingForm(food)) return false;
+        if (isPotion(food)) return true;
+        JsonElement component = food.getComponentAsJson(DataComponentTypes.byId(DataComponentKeys.FOOD));
+        return component != null && !component.isJsonNull();
     }
 
     // 底材是原版 minecraft:bundle 原版有多条塞入路径 逐个事件去拦容易漏
@@ -135,7 +137,8 @@ public final class LunchBagContents {
             if (remaining <= 0) {
                 break;
             }
-            if (!stored.id().equals(food.id()) || stored.count() >= max) {
+            if (stored.count() >= max || !stored.id().equals(food.id())
+                    || !ItemStackUtils.getBukkitStack(stored).isSimilar(ItemStackUtils.getBukkitStack(food))) {
                 continue;
             }
             int toAdd = Math.min(max - stored.count(), remaining);

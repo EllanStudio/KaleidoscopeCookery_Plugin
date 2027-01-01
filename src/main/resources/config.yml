@@ -76,3 +76,8 @@ recipe_menu:
 # 默认开启。改为 false 可关闭本插件向 bStats 发送匿名统计数据。
 metrics:
   enabled: true
+
+gameplay:
+  # 默认保留旧版品质对食物属性的影响。开启后，按品质增加份数，原始属性不变。
+  # 极佳 ×3、优秀 ×2、普通和生疏 ×1。只影响新开始的模糊配方。
+  quality-as-quantity: false

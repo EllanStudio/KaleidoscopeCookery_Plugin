@@ -433,6 +433,17 @@ public final class FoodRecipeRegistry {
         }
     }
 
+    // Resolve once per batch. Persist the count and omit stat scaling in quantity mode.
+    private static CookingPlan.Output flexOutput(ApplianceType type, FlexMatcher.Match match) {
+        Key key = match.recipe().result();
+        var plugin = net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin.instance();
+        if (plugin != null && plugin.getConfig().getBoolean("gameplay.quality-as-quantity", false)) {
+            int max = type == ApplianceType.STOCKPOT ? 9 : InventoryUtils.createOrEmpty(key).maxStackSize();
+            return new CookingPlan.Output(key, match.quality().servings(match.portions(), max), List.of(), null);
+        }
+        return new CookingPlan.Output(key, match.portions(), List.of(), match.quality());
+    }
+
     public CookingPlan planFlex(ApplianceType type, List<Key> inputs, Key liquid, int defaultWork) {
         try {
             State view = state();
@@ -441,7 +452,7 @@ public final class FoodRecipeRegistry {
             FlexFoodRecipe recipe = match.recipe();
             int configured = type == ApplianceType.POT ? recipe.stirFryCount() : recipe.cookingTime();
             return new CookingPlan(true, true, recipe.id(), configured > 0 ? configured : Math.max(1, defaultWork),
-                    1, recipe.carrier(), List.of(new CookingPlan.Output(recipe.result(), match.portions(), List.of(), match.quality())), List.of());
+                    1, recipe.carrier(), List.of(flexOutput(type, match)), List.of());
 
         } catch (RuntimeException malformedRecipe) {
             return CookingPlan.invalid();
@@ -1149,11 +1160,12 @@ public final class FoodRecipeRegistry {
         if (match == null) {
             return Optional.empty();
         }
-        Item dish = FlexMatcher.buildDish(match);
-        if (dish == null) {
+        CookingPlan.Output output = flexOutput(type, match);
+        Item dish = output.quality() == null ? InventoryUtils.createOrEmpty(output.key()) : FlexMatcher.buildDish(match);
+        if (ItemUtils.isEmpty(dish)) {
             return Optional.empty();
         }
-        return Optional.of(new FoodRecipeResult(dish, match.portions(), match.recipe().carrier()));
+        return Optional.of(new FoodRecipeResult(dish, output.count(), match.recipe().carrier()));
     }
 
     public Optional<FlexFoodRecipe> findBestFlexRecipe(ApplianceType type, List<Key> ingredientIds) {
