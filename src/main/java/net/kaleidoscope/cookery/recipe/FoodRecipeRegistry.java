@@ -355,7 +355,28 @@ public final class FoodRecipeRegistry {
     }
 
     void registerAllowed(ApplianceType type, Key key) { atomicUpdate(() -> state().allowed.computeIfAbsent(type, ignored -> new LinkedHashSet<>()).add(key)); }
+    void registerAllowedAll(ApplianceType type, Collection<Key> keys) {
+        Set<Key> additions = withoutNulls(keys);
+        if (additions.isEmpty()) return;
+        atomicUpdate(() -> state().allowed.computeIfAbsent(type, ignored -> new LinkedHashSet<>()).addAll(additions));
+    }
     void unregisterAllowed(ApplianceType type, Key key) { atomicUpdate(() -> { Set<Key> allowed = state().allowed.get(type); if (allowed != null) allowed.remove(key); }); }
+    void unregisterAllowedAll(ApplianceType type, Collection<Key> keys) {
+        Set<Key> removals = withoutNulls(keys);
+        if (removals.isEmpty()) return;
+        atomicUpdate(() -> {
+            Set<Key> allowed = state().allowed.get(type);
+            if (allowed != null) allowed.removeAll(removals);
+        });
+    }
+    private static Set<Key> withoutNulls(Collection<Key> keys) {
+        if (keys == null || keys.isEmpty()) return Set.of();
+        Set<Key> out = new LinkedHashSet<>(keys.size());
+        for (Key key : keys) {
+            if (key != null) out.add(key);
+        }
+        return out;
+    }
     void clearAllowed(ApplianceType type) { atomicUpdate(() -> state().allowed.remove(type)); }
     boolean isAllowed(ApplianceType type, Key key) {
         State view = state();
@@ -422,6 +443,30 @@ public final class FoodRecipeRegistry {
             return new CookingPlan(true, true, recipe.id(), configured > 0 ? configured : Math.max(1, defaultWork),
                     1, recipe.carrier(), List.of(new CookingPlan.Output(recipe.result(), match.portions(), List.of(), match.quality())), List.of());
 
+        } catch (RuntimeException malformedRecipe) {
+            return CookingPlan.invalid();
+        }
+    }
+
+    /**
+     * Builds a plan from a recipe supplied through {@link net.kaleidoscope.cookery.api.event.StockpotMatchRecipeEvent}.
+     * The event decides the servings; the recipe keeps its own processing time.
+     *
+     * @param type the appliance the recipe is planned for
+     * @param recipe the listener-supplied recipe, or null for an invalid plan
+     * @param portions servings to produce, at least 1
+     * @param defaultWork processing time used when the recipe declares none
+     * @return a matched plan, or an invalid plan when the recipe cannot be used
+     */
+    public CookingPlan planExplicit(ApplianceType type, FlexFoodRecipe recipe, int portions, int defaultWork) {
+        if (recipe == null || portions < 1) {
+            return CookingPlan.invalid();
+        }
+        try {
+            int configured = type == ApplianceType.POT ? recipe.stirFryCount() : recipe.cookingTime();
+            return new CookingPlan(true, true, recipe.id(), configured > 0 ? configured : Math.max(1, defaultWork),
+                    1, recipe.carrier(), List.of(new CookingPlan.Output(recipe.result(), portions, List.of(), null)),
+                    List.of());
         } catch (RuntimeException malformedRecipe) {
             return CookingPlan.invalid();
         }
