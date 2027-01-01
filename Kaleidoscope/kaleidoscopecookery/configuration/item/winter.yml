@@ -1,0 +1,178 @@
+items:
+  kaleidoscopecookery:recipe_binder:
+    material: minecraft:paper
+    texture: kaleidoscopecookery:item/recipe_binder_normal
+    data:
+      item_name: '<!i><gold><lang:item.kaleidoscopecookery.recipe_binder>'
+      components:
+        minecraft:max_stack_size: 1
+      lore:
+        - '<!i><gray><lang:tooltip.kaleidoscopecookery.binder>'
+
+  kaleidoscopecookery:pan_seared_monster_meat:
+    template: kaleidoscopecookery:dish/stages_4
+    arguments:
+      texture: kaleidoscopecookery:item/pan_seared_monster_meat
+      color: '#D2A5EF'
+      hit_times: 3
+      food: 2
+      saturation: 0
+      leftover: minecraft:bowl
+      width: 0.875
+      h0: 0.75
+      h1: 0.75
+      h2: 0.5
+      h3: 0.3125
+      extra_effects: []
+      eaten_pools: []
+      broken_pools: []
+    model:
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+      - when:
+        - firstperson_lefthand
+        - firstperson_righthand
+        - thirdperson_lefthand
+        - thirdperson_righthand
+        model:
+          type: minecraft:model
+          path: kaleidoscopecookery:block/pan_seared_monster_meat_0
+      fallback:
+        type: minecraft:model
+        path: kaleidoscopecookery:item/pan_seared_monster_meat_icon
+        generation:
+          parent: minecraft:item/generated
+          textures:
+            layer0: kaleidoscopecookery:item/pan_seared_monster_meat
+    data:
+      lore:
+        - "<!i><gray><lang:tooltip.kaleidoscopecookery.pan_seared_monster_meat.maxim>"
+      item_name: '<!i><light_purple><lang:item.kaleidoscopecookery.pan_seared_monster_meat>'
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:food:
+          nutrition: 6
+          saturation: 0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+          sound: minecraft:entity.generic.eat
+
+  kaleidoscopecookery:pan_seared_monster_meat_display_0:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/pan_seared_monster_meat_0
+  kaleidoscopecookery:pan_seared_monster_meat_display_1:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/pan_seared_monster_meat_1
+  kaleidoscopecookery:pan_seared_monster_meat_display_2:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/pan_seared_monster_meat_2
+  kaleidoscopecookery:pan_seared_monster_meat_display_3:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/pan_seared_monster_meat_3
+  kaleidoscopecookery:hercules_ham_bat:
+    template: kaleidoscopecookery:dish/eight_bites
+    arguments:
+      texture: kaleidoscopecookery:item/hercules_ham_bat_gui
+      color: '#FFFFFF'
+      hit_times: 1
+      food: 6
+      saturation: 0
+      leftover: minecraft:bone
+      width: 2.5
+      extra_effects: []
+      eaten_pools:
+        - template: kaleidoscopecookery:dish/byproduct
+          arguments:
+            byproduct: minecraft:bone
+      broken_pools: []
+      h0: 1.625
+      h1: 1.625
+      h2: 1.625
+      h3: 1.625
+      h4: 1.625
+      h5: 1.625
+      h6: 1.375
+      h7: 1.125
+      h8: 0.515625
+    data:
+      item_name: <!i><gold><lang:item.kaleidoscopecookery.hercules_ham_bat>
+      lore:
+      - <!i><gray><lang:tooltip.kaleidoscopecookery.ham_bat>
+      attribute_modifiers:
+      - type: minecraft:movement_speed
+        slot: mainhand
+        id: kaleidoscopecookery:ham_speed
+        amount: -0.3
+        operation: add_multiplied_total
+      - type: minecraft:movement_speed
+        slot: offhand
+        id: kaleidoscopecookery:ham_speed_offhand
+        amount: -0.3
+        operation: add_multiplied_total
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:use_cooldown:
+          seconds: 8
+          cooldown_group: kaleidoscopecookery:hercules_ham_bat
+    model:
+      type: minecraft:select
+      property: minecraft:display_context
+      cases:
+      - when:
+        - gui
+        - ground
+        - fixed
+        model:
+          type: minecraft:model
+          path: kaleidoscopecookery:item/ham_bat_icon
+          generation:
+            parent: minecraft:item/generated
+            textures:
+              layer0: kaleidoscopecookery:item/hercules_ham_bat_gui
+      fallback:
+        type: minecraft:model
+        path: kaleidoscopecookery:item/hercules_ham_bat_handheld
+
+  kaleidoscopecookery:hercules_ham_bat_display_0:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_0
+  kaleidoscopecookery:hercules_ham_bat_display_1:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_1
+  kaleidoscopecookery:hercules_ham_bat_display_2:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_2
+  kaleidoscopecookery:hercules_ham_bat_display_3:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_3
+  kaleidoscopecookery:hercules_ham_bat_display_4:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_4
+  kaleidoscopecookery:hercules_ham_bat_display_5:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_5
+  kaleidoscopecookery:hercules_ham_bat_display_6:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_6
+  kaleidoscopecookery:hercules_ham_bat_display_7:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_7
+  kaleidoscopecookery:hercules_ham_bat_display_8:
+    template: kaleidoscopecookery:dish/display
+    arguments:
+      path: kaleidoscopecookery:block/food/hercules_ham_bat/hercules_ham_bat_8

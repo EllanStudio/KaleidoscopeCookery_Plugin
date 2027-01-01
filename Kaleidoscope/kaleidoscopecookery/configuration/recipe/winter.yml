@@ -1,0 +1,55 @@
+recipes:
+  kaleidoscopecookery:craft_recipe_binder:
+    type: shaped
+    pattern: ["SB", "IB", "SB"]
+    ingredients:
+      B: minecraft:book
+      I: minecraft:iron_nugget
+      S: minecraft:string
+    result:
+      id: kaleidoscopecookery:recipe_binder
+      count: 1
+  kaleidoscopecookery:craft_hercules_ham_bat:
+    type: shapeless
+    ingredients:
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+      - kaleidoscopecookery:pan_seared_monster_meat
+    result:
+      id: kaleidoscopecookery:hercules_ham_bat
+      count: 1
+  kaleidoscopecookery:craft_red_lantern:
+    type: shaped
+    pattern: ["PCP", "DLD", "PDP"]
+    ingredients:
+      C: minecraft:chain
+      D: minecraft:red_dye
+      L: minecraft:candle
+      P: minecraft:paper
+    result:
+      id: kaleidoscopecookery:red_lantern
+      count: 1
+  kaleidoscopecookery:craft_red_lantern_string:
+    type: shaped
+    pattern: ["L", "R"]
+    ingredients:
+      L: minecraft:lead
+      R: kaleidoscopecookery:red_lantern
+    result:
+      id: kaleidoscopecookery:red_lantern_string
+      count: 1
+
+pot_flex_foods:
+  kaleidoscopecookery:pot_pan_seared_monster_meat:
+    result: kaleidoscopecookery:pan_seared_monster_meat
+    carrier: minecraft:bowl
+    stir_fry_count: 3
+    perfect:
+      minecraft:chorus_fruit: 1
+      minecraft:rotten_flesh: 6

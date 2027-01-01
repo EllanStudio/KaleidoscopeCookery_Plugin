@@ -52,6 +52,7 @@ import net.kaleidoscope.cookery.recipe.FlexFoodRecipe;
 import net.kaleidoscope.cookery.recipe.ApplianceFoodRegistry;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
 import net.kaleidoscope.cookery.util.RecipeUtils;
+import net.kaleidoscope.cookery.item.listener.RecipeBinderListener;
 import net.kaleidoscope.cookery.util.EventUtils;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
 import net.kaleidoscope.cookery.api.PotCookConditions;
@@ -137,7 +138,7 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
             toolResult = handleAddOilWithPot(context, controller, player, toolHand, toolItem, hasHeatSource);
         } else if (ItemMatch.is(toolItem, oilItem)) {
             toolResult = handleAddOil(context, controller, player, toolHand, toolItem, hasHeatSource);
-        } else if (ItemMatch.is(toolItem, recipeItemNoRecipe) || ItemMatch.is(toolItem, recipeItemHasRecipe)) {
+        } else if (ItemMatch.is(toolItem, recipeItemNoRecipe) || ItemMatch.is(toolItem, recipeItemHasRecipe) || RecipeBinderListener.isBinder(toolItem)) {
             toolResult = handleRecipe(context, controller, player, toolHand, toolItem, hasHeatSource);
         }
         if (toolResult != InteractionResult.PASS) {
@@ -170,7 +171,7 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
                 || ItemMatch.is(item, oilPotItem)
                 || ItemMatch.is(item, oilItem)
                 || ItemMatch.is(item, recipeItemNoRecipe)
-                || ItemMatch.is(item, recipeItemHasRecipe);
+                || ItemMatch.is(item, recipeItemHasRecipe) || RecipeBinderListener.isBinder(item);
     }
 
     // 用碗盛出成品 有多少碗盛多少份
@@ -315,6 +316,10 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
     // 食谱书 自动投料或记录食谱
     private InteractionResult handleRecipe(UseOnContext context, PotController controller, Player player, InteractionHand hand, Item itemInHand, boolean hasHeatSource) {
         ItemStack bukkitStack = ItemStackUtils.getBukkitStack(itemInHand.minecraftItem());
+        if (RecipeBinderListener.isBinder(itemInHand)) {
+            bukkitStack = RecipeBinderListener.selected(bukkitStack);
+            if (bukkitStack == null) return InteractionResult.SUCCESS_AND_CANCEL;
+        }
         if (RecipeUtils.hasRecipe(bukkitStack)) {
             if (controller.stage() == PotStage.IDLE && controller.ingredients().isEmpty()) {
                 PotCookConditions.Verdict verdict = controller.cookVerdict(hasHeatSource, player);

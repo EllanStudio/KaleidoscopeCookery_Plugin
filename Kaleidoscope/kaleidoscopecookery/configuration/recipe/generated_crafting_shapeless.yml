@@ -139,19 +139,13 @@ config_factory#shapeless_recipes:
         - minecraft:cooked_beef
         - minecraft:bowl
       result: kaleidoscopecookery:cold_roasted_meat
-    - id: cold_cut_ham_slices_from_cooked_pork_belly_bowl
+    - id: cold_cut_ham_slices_from_cold_roasted_meat
       ingredients:
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - kaleidoscopecookery:cooked_pork_belly
-        - minecraft:bowl
+        - kaleidoscopecookery:cold_roasted_meat
+        - kaleidoscopecookery:cold_roasted_meat
+        - kaleidoscopecookery:cold_roasted_meat
+        - kaleidoscopecookery:cold_roasted_meat
       result: kaleidoscopecookery:cold_cut_ham_slices
-    #番茄炒蛋盖饭
     - id: scramble_egg_with_tomatoes_rice_bowl
       ingredients:
         - kaleidoscopecookery:scramble_egg_with_tomatoes

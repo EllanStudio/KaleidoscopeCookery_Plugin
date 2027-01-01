@@ -58,6 +58,7 @@ import net.kaleidoscope.cookery.recipe.ApplianceFoodRegistry;
 import net.kaleidoscope.cookery.recipe.FoodRecipeRegistry;
 import net.kaleidoscope.cookery.recipe.SoupBaseRegistry;
 import net.kaleidoscope.cookery.util.RecipeUtils;
+import net.kaleidoscope.cookery.item.listener.RecipeBinderListener;
 import net.kaleidoscope.cookery.api.event.StockpotExtractDishEvent;
 import net.kaleidoscope.cookery.util.EventUtils;
 
@@ -171,7 +172,7 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
     private boolean isStockpotTool(Item item) {
         return ItemMatch.is(item, lidItem)
                 || ItemMatch.is(item, recipeItemNoRecipe)
-                || ItemMatch.is(item, recipeItemHasRecipe);
+                || ItemMatch.is(item, recipeItemHasRecipe) || RecipeBinderListener.isBinder(item);
     }
 
     // 盖上锅盖
@@ -245,11 +246,15 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
     private InteractionResult handleRecipe(StockpotController controller,
                                            Player player,
                                            InteractionHand hand, Item itemInHand) {
-        if (!ItemMatch.is(itemInHand, recipeItemNoRecipe) && !ItemMatch.is(itemInHand, recipeItemHasRecipe)) {
+        if (!ItemMatch.is(itemInHand, recipeItemNoRecipe) && !ItemMatch.is(itemInHand, recipeItemHasRecipe) && !RecipeBinderListener.isBinder(itemInHand)) {
             return InteractionResult.PASS;
         }
 
         ItemStack bukkitStack = ItemStackUtils.getBukkitStack(itemInHand.minecraftItem());
+        if (RecipeBinderListener.isBinder(itemInHand)) {
+            bukkitStack = RecipeBinderListener.selected(bukkitStack);
+            if (bukkitStack == null) return InteractionResult.SUCCESS_AND_CANCEL;
+        }
 
         if (RecipeUtils.hasRecipe(bukkitStack)) {
             // 一键投料
