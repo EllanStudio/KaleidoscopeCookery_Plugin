@@ -13,3 +13,6 @@ with ZipFile(jar) as archive:
         archive.getinfo(f"net/kaleidoscope/cookery/nms/v{rev}/NmsV{rev}.class")
     assert not any(n.startswith("net/momirealms/craftengine/") for n in archive.namelist())
 print(f"{jar}: plugin identity, events and 26.x adapters verified")
+
+from link_check import verify
+verify(jar)
