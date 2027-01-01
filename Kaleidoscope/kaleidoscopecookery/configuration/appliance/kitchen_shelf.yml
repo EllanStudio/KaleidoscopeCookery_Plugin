@@ -1,0 +1,67 @@
+templates:
+  #厨架外观
+  kaleidoscopecookery:appearance/kitchen_shelf:
+    state: barrier
+    transparent: false
+    entity_renderer:
+      item: show:kitchen_shelf
+      yaw: ${yaw}
+
+items:
+
+  #厨架
+  kaleidoscopecookery:kitchen_shelf:
+    material: nether_brick
+    data:
+      item_name: <!i><lang:item.kaleidoscopecookery.kitchen_shelf>
+      lore:
+        - "<!i><gray><lang:tooltip.kaleidoscopecookery.kitchen_shelf>"
+    model: kaleidoscopecookery:block/kitchen_shelf
+    behavior:
+      type: block_item
+      block:
+        loot:
+          template: default:loot_table/self
+        settings:
+          template: kaleidoscopecookery:settings/wood_appliance
+        behaviors:
+          - type: kaleidoscopecookery:kitchen_shelf
+        states:
+          properties:
+            facing:
+              type: horizontal_direction
+              default: north
+          appearances:
+            north:
+              template: kaleidoscopecookery:appearance/kitchen_shelf
+              arguments:
+                facing: north
+                yaw: 180
+            south:
+              template: kaleidoscopecookery:appearance/kitchen_shelf
+              arguments:
+                facing: south
+                yaw: 0
+            east:
+              template: kaleidoscopecookery:appearance/kitchen_shelf
+              arguments:
+                facing: east
+                yaw: -90
+            west:
+              template: kaleidoscopecookery:appearance/kitchen_shelf
+              arguments:
+                facing: west
+                yaw: 90
+          variants:
+            facing=north:
+              appearance: north
+            facing=south:
+              appearance: south
+            facing=east:
+              appearance: east
+            facing=west:
+              appearance: west
+
+  #厨架
+  show:kitchen_shelf:
+    model: kaleidoscopecookery:block/kitchen_shelf

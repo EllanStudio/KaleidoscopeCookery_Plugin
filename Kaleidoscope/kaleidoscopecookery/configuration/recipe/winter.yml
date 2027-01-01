@@ -1,4 +1,13 @@
 recipes:
+  kaleidoscopecookery:craft_kitchen_shelf:
+    type: shaped
+    pattern: [" B ", "BCB", " B "]
+    ingredients:
+      B: minecraft:barrel
+      C: minecraft:dispenser
+    result:
+      id: kaleidoscopecookery:kitchen_shelf
+      count: 1
   kaleidoscopecookery:craft_recipe_binder:
     type: shaped
     pattern: ["SB", "IB", "SB"]
