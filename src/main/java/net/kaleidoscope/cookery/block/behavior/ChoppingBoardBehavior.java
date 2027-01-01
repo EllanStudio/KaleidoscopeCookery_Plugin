@@ -119,7 +119,7 @@ public final class ChoppingBoardBehavior extends BukkitBlockBehavior implements 
         BlockPos pos = context.getClickedPos();
         Vec3d center = Vec3d.atCenterOf(pos);
 
-        ChoppingBoardController.CutResult result = controller.cut();
+        ChoppingBoardController.CutResult result = controller.cut((org.bukkit.entity.Player) player.platformPlayer());
         if (result == ChoppingBoardController.CutResult.NOTHING) {
             return InteractionResult.PASS;
         }

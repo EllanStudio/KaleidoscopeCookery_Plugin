@@ -1,6 +1,8 @@
 package net.kaleidoscope.cookery.block.entity;
 import net.kaleidoscope.cookery.util.BlockEntityNbt;
 import net.kaleidoscope.cookery.util.BlockStates;
+import net.kaleidoscope.cookery.api.event.ChoppingBoardCutEvent;
+import net.kaleidoscope.cookery.util.EventUtils;
 import net.kaleidoscope.cookery.block.behavior.ChoppingBoardBehavior;
 
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -139,6 +141,10 @@ public class ChoppingBoardController extends BlockEntityController {
     }
 
     public CutResult cut() {
+        return cut(null);
+    }
+
+    public CutResult cut(org.bukkit.entity.Player actor) {
         if (isEmpty() || processingBlocked) {
             return CutResult.NOTHING;
         }
@@ -151,10 +157,18 @@ public class ChoppingBoardController extends BlockEntityController {
             return CutResult.NOTHING;
         }
 
+        var pos = blockEntity.pos;
+        var location = new org.bukkit.Location((org.bukkit.World) blockEntity.world.world().platformWorld(),
+                pos.x(), pos.y(), pos.z());
+        int count = currentStage;
+        if (EventUtils.fireAndCheckCancel(new ChoppingBoardCutEvent.Pre(actor, location, count))) {
+            return CutResult.NOTHING;
+        }
         if (currentStage < cookingPlan.workRequired()) {
             currentStage++;
             refreshElementState();
             super.blockEntity.world.blockEntityChanged(super.blockEntity.pos);
+            EventUtils.fire(new ChoppingBoardCutEvent.Post(actor, location, count));
             return CutResult.ADVANCED;
         }
 
@@ -169,6 +183,7 @@ public class ChoppingBoardController extends BlockEntityController {
             }
         }
         clearBoard();
+        EventUtils.fire(new ChoppingBoardCutEvent.Post(actor, location, count));
         return CutResult.FINISHED;
     }
 

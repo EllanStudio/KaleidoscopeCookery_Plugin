@@ -40,6 +40,7 @@ import net.kaleidoscope.cookery.item.ItemKeys;
 import net.kaleidoscope.cookery.item.ItemNames;
 import net.kaleidoscope.cookery.api.PotCookConditions;
 import net.kaleidoscope.cookery.api.event.PotStirFryEvent;
+import net.kaleidoscope.cookery.api.event.PotShovelHitEvent;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -270,8 +271,13 @@ public class PotController extends BlockEntityController implements ApplianceAut
             return StirResult.DENIED;
         }
 
+        Location stirLoc = new Location((World) blockEntity.world.world().platformWorld(),
+                blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z());
+        var actor = player == null ? null : (org.bukkit.entity.Player) player.platformPlayer();
+        if (EventUtils.fireAndCheckCancel(new PotShovelHitEvent.Pre(actor, stirLoc, stirFryCount + 1))) {
+            return StirResult.DENIED;
+        }
         if (player != null) {
-            Location stirLoc = new Location((World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z());
             PotStirFryEvent event = new PotStirFryEvent((org.bukkit.entity.Player) player.platformPlayer(), stirLoc, stirFryCount + 1);
             if (EventUtils.fireAndCheckCancel(event)) return StirResult.IDLE;
         }
@@ -298,6 +304,7 @@ public class PotController extends BlockEntityController implements ApplianceAut
         element.refreshPackets();
         element.playStirFryAnimation();
         blockEntity.world.blockEntityChanged(blockEntity.pos);
+        EventUtils.fire(new PotShovelHitEvent.Post(actor, stirLoc, stirFryCount));
         return StirResult.OK;
     }
 

@@ -113,8 +113,7 @@ def inputs(version):
     versions = json.loads(download("https://api.modrinth.com/v2/project/craftengine/version",
                                    Path(".ci/versions.json")).read_bytes())
     files = [f for v in versions for f in v["files"]
-             if re.search(rf"(?<![.\d]){re.escape(version)}(?![.\d])(?:\.jar|$)", f["filename"])
-             and f["filename"].startswith(("craft-engine-plugin-", "craft-engine-paper-plugin-"))]
+             if f["filename"] in (f"craft-engine-plugin-{version}.jar", f"craft-engine-paper-plugin-{version}.jar")]
     assert files, [(v["version_number"], [f["filename"] for f in v["files"]])
                    for v in versions if version in v["version_number"]]
     f = files[0]
