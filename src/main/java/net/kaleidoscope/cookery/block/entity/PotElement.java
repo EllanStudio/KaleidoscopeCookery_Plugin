@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
-import net.kaleidoscope.cookery.util.FoliaUtil;
+
+import net.kaleidoscope.cookery.compat.PacketSender;import net.kaleidoscope.cookery.util.FoliaUtil;
 
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.entity.player.Player;
@@ -79,7 +80,7 @@ public final class PotElement implements BlockEntityElement {
                 packets.add(ItemDisplayPackets.builder().brightness(brightness).meta(display.id(i)));
             }
         }
-        if (!packets.isEmpty()) player.sendPacket(ClientboundBundlePacketProxy.INSTANCE.newInstance(packets), false);
+        if (!packets.isEmpty()) PacketSender.send(player, ClientboundBundlePacketProxy.INSTANCE.newInstance(packets));
     }
 
     public void refreshSlotPacket(int index) {
@@ -150,7 +151,7 @@ public final class PotElement implements BlockEntityElement {
                     packetList.add(metaPacket);
                 }
                 Object bundle = ClientboundBundlePacketProxy.INSTANCE.newInstance(packetList);
-                recipients.forEach(p -> p.sendPacket(bundle, false));
+                recipients.forEach(p -> PacketSender.send(p, bundle));
             };
             if (delay == 0) phaseRunnable.run();
             else animationTasks.add(FoliaUtil.runLater(phaseRunnable, delay, world, chunkX, chunkZ));

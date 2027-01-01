@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.momirealms.craftengine.core.entity.furniture.element.FurnitureElement;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
@@ -149,7 +150,7 @@ public final class TrashCanElement implements FurnitureElement {
             packets.add(display.meta(EYE_SLOT));
         }
         if (!packets.isEmpty()) {
-            player.sendPackets(packets, false);
+            PacketSender.sendMany(player, packets);
         }
     }
 

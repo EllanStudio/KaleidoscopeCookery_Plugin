@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.kaleidoscope.cookery.block.entity.render.ItemDisplayPackets;
 import net.kaleidoscope.cookery.block.entity.render.ItemDisplaySet;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
@@ -55,7 +56,7 @@ public final class FruitBasketElement implements BlockEntityElement {
     public void metaSlot(Player player, int slot) {
         Object meta = display.meta(slot);
         if (meta != null) {
-            player.sendPacket(meta, false);
+            PacketSender.send(player, meta);
         }
     }
 
@@ -95,7 +96,7 @@ public final class FruitBasketElement implements BlockEntityElement {
             }
         }
         if (!packets.isEmpty()) {
-            player.sendPackets(packets, false);
+            PacketSender.sendMany(player, packets);
         }
     }
 }

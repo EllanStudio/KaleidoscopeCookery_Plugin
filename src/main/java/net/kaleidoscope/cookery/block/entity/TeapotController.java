@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.kaleidoscope.cookery.util.MessageKeys;
 import net.kaleidoscope.cookery.util.BlockEntityNbt;
 import net.kaleidoscope.cookery.util.BlockStates;
@@ -382,12 +383,12 @@ public final class TeapotController extends BlockEntityController {
 
     private void broadcast(Object packet) {
         for (Player p : TrackedPlayers.snapshotInRange(blockEntity, behavior.animChunkRadius)) {
-            p.sendPacket(packet, false);
+            PacketSender.send(p, packet);
         }
     }
 
     private void broadcastAll(Object packet) {
-        TrackedPlayers.forEach(blockEntity, p -> p.sendPacket(packet, false));
+        TrackedPlayers.forEach(blockEntity, p -> PacketSender.send(p, packet));
     }
 
     // 模糊配方产量 加入量/要求量 * 满格 整数除法向下取整 有加就最少 1 格

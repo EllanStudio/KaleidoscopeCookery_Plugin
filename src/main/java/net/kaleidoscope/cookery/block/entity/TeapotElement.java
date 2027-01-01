@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.momirealms.craftengine.bukkit.entity.data.DisplayData;
 import net.momirealms.craftengine.bukkit.util.ComponentUtils;
@@ -143,15 +144,15 @@ public final class TeapotElement implements BlockEntityElement {
         display.showSlot(player, BODY_SLOT);
         display.showSlot(player, LID_SLOT);
         if (textVisible) {
-            player.sendPacket(textSpawn, false);
-            player.sendPacket(textData, false);
+            PacketSender.send(player, textSpawn);
+            PacketSender.send(player, textData);
         }
     }
 
     @Override
     public void hide(@NotNull Player player) {
         display.removeAll(player);
-        player.sendPacket(textRemove, false);
+        PacketSender.send(player, textRemove);
     }
 
     @Override

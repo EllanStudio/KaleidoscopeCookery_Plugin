@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.kaleidoscope.cookery.api.KaleidoscopeAdvancements;
 import net.kaleidoscope.cookery.util.FoliaUtil;
 
@@ -200,7 +201,7 @@ public class StockpotController extends BlockEntityController implements Applian
         }
         animationRunning = true;
         for (Player player : TrackedPlayers.snapshotInRange(super.blockEntity, behavior.animChunkRadius)) {
-            player.sendPacket(bundle, false);
+            PacketSender.send(player, bundle);
         }
     }
 
@@ -211,7 +212,7 @@ public class StockpotController extends BlockEntityController implements Applian
         animationRunning = false;
         Object bundle = element.buildStaticIngredientBundle();
         if (bundle != null) {
-            TrackedPlayers.forEach(super.blockEntity, player -> player.sendPacket(bundle, false));
+            TrackedPlayers.forEach(super.blockEntity, player -> PacketSender.send(player, bundle));
         }
     }
 

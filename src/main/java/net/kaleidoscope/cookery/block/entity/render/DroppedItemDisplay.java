@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity.render;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.momirealms.craftengine.bukkit.entity.data.item.ItemEntityData;
 import net.momirealms.craftengine.bukkit.util.PacketUtils;
@@ -65,17 +66,17 @@ public final class DroppedItemDisplay {
 
     public void show(Player player) {
         if (present) {
-            player.sendPackets(List.of(spawnVehicle, spawnPassenger, ridePacket, itemDataPacket), false);
+            PacketSender.sendMany(player, List.of(spawnVehicle, spawnPassenger, ridePacket, itemDataPacket));
         }
     }
 
     public void updateData(Player player) {
         if (present && itemDataPacket != null) {
-            player.sendPacket(itemDataPacket, false);
+            PacketSender.send(player, itemDataPacket);
         }
     }
 
     public void hide(Player player) {
-        player.sendPacket(despawnPacket, false);
+        PacketSender.send(player, despawnPacket);
     }
 }

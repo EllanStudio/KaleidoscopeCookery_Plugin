@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.core.item.Item;
@@ -82,7 +83,7 @@ public final class ChoppingBoardElement implements BlockEntityElement {
         } else if (currentVisible) {
             Object meta = display.meta(0);
             if (meta != null) {
-                player.sendPacket(meta, false);
+                PacketSender.send(player, meta);
             }
         }
     }

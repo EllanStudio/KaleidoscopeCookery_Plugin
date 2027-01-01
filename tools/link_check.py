@@ -152,6 +152,22 @@ def check(plugin, version, paths):
         return name.startswith((CE + "bukkit/", CE + "core/", CE + "proxy/"))
 
     missing, symbols, classes = set(), set(), set()
+    # Method handle lookups and callbacks do not create ordinary JVM method references.
+    network = CE + "core/plugin/network/NetWorkUser"
+    for single, many in [("(Ljava/lang/Object;)V", "([Ljava/lang/Object;)V"),
+                         ("(Ljava/lang/Object;Z)V", "(Ljava/util/List;Z)V")]:
+        if resolve(network, ("sendPacket", single)) and resolve(network, ("sendPackets", many)):
+            symbols.update((network + ".sendPacket" + single, network + ".sendPackets" + many))
+            break
+    else:
+        missing.add("NetWorkUser packet sender")
+    ticker = CE + "core/entity/furniture/tick/FurnitureTicker"
+    actual = Class(files[ticker])
+    adapter = plugin[KC + "compat/FurnitureTickAdapter"]
+    for key, flags in actual.members.items():
+        if flags & 0x400 and key not in adapter.members:
+            missing.add(ticker + "." + "".join(key))
+
     for cls in plugin.values():
         classes.update(n for n in cls.classes if target(n))
         for owner, name, desc in cls.refs:

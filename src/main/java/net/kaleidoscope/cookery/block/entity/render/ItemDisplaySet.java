@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity.render;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.proxy.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacketProxy;
@@ -118,16 +119,16 @@ public final class ItemDisplaySet {
     public void showSlot(Player player, int index) {
         Slot slot = this.frame[index];
         if (slot.spawn() != null) {
-            player.sendPackets(List.of(slot.spawn(), slot.meta()), false);
+            PacketSender.sendMany(player, List.of(slot.spawn(), slot.meta()));
         }
     }
 
     public void removeSlot(Player player, int index) {
-        player.sendPacket(removePackets[index], false);
+        PacketSender.send(player, removePackets[index]);
     }
 
     public void removeAll(Player player) {
-        player.sendPacket(removeAllPacket, false);
+        PacketSender.send(player, removeAllPacket);
     }
 
 

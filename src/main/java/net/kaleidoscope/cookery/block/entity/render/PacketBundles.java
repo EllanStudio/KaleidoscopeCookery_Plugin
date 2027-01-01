@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity.render;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.momirealms.craftengine.core.entity.player.Player;
 import net.momirealms.craftengine.proxy.minecraft.network.protocol.game.ClientboundBundlePacketProxy;
 
@@ -15,6 +16,6 @@ public final class PacketBundles {
 
     public static void send(Player player, List<Object> packets) {
         if (packets == null || packets.isEmpty()) return;
-        player.sendPacket(ClientboundBundlePacketProxy.INSTANCE.newInstance(packets), false);
+        PacketSender.send(player, ClientboundBundlePacketProxy.INSTANCE.newInstance(packets));
     }
 }

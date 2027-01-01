@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.kaleidoscope.cookery.compat.PacketSender;
 import net.kaleidoscope.cookery.block.behavior.ShawarmaSpitBehavior;
 
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
@@ -87,7 +88,7 @@ public final class ShawarmaSpitElement implements BlockEntityElement {
         if (rotationPackets[id] != null) {
             packets.add(rotationPackets[id]);
         }
-        player.sendPacket(PacketBundles.of(packets), false);
+        PacketSender.send(player, PacketBundles.of(packets));
     }
 
     public void spawnSlot(int layer, int slot, Item item) {
@@ -110,7 +111,7 @@ public final class ShawarmaSpitElement implements BlockEntityElement {
         }
         Object meta = buildItemMeta(display.id(id), item);
         display.setPackets(id, display.spawn(id), meta);
-        TrackedPlayers.forEach(controller.blockEntity(), player -> player.sendPacket(meta, false));
+        TrackedPlayers.forEach(controller.blockEntity(), player -> PacketSender.send(player, meta));
     }
 
     public void updateRotation() {
@@ -122,14 +123,14 @@ public final class ShawarmaSpitElement implements BlockEntityElement {
             return;
         }
         for (Player p : TrackedPlayers.snapshotInRange(controller.blockEntity(), behavior.animChunkRadius)) {
-            p.sendPacket(bundle, false);
+            PacketSender.send(p, bundle);
         }
     }
 
     public void updateFinalRotation() {
         Object bundle = buildRotationBundle(0);
         if (bundle != null) {
-            TrackedPlayers.forEach(controller.blockEntity(), player -> player.sendPacket(bundle, false));
+            TrackedPlayers.forEach(controller.blockEntity(), player -> PacketSender.send(player, bundle));
         }
     }
 
@@ -187,7 +188,7 @@ public final class ShawarmaSpitElement implements BlockEntityElement {
             }
         }
         if (!all.isEmpty()) {
-            player.sendPacket(PacketBundles.of(all), false);
+            PacketSender.send(player, PacketBundles.of(all));
         }
     }
 
@@ -202,7 +203,7 @@ public final class ShawarmaSpitElement implements BlockEntityElement {
         if (toRemove.isEmpty()) {
             return;
         }
-        player.sendPacket(ClientboundRemoveEntitiesPacketProxy.INSTANCE.newInstance(toRemove), false);
+        PacketSender.send(player, ClientboundRemoveEntitiesPacketProxy.INSTANCE.newInstance(toRemove));
     }
 
     @Override
