@@ -25,7 +25,7 @@ public final class KitchenShelfController extends BlockEntityController {
     private static final String DATA = "kaleidoscopecookery:kitchen_shelf";
     private final Property<Direction> facing;
     private Item stored = Item.empty();
-    private Boolean powered;
+    private final RedstonePulse pulse = new RedstonePulse();
 
     public KitchenShelfController(BlockEntity entity, Property<Direction> facing) {
         super(entity);
@@ -94,8 +94,7 @@ public final class KitchenShelfController extends BlockEntityController {
         return createTickerHelper((w, pos, current, controller) -> {
             Block here = block();
             boolean now = here.isBlockPowered() || here.isBlockIndirectlyPowered();
-            if (now && Boolean.FALSE.equals(powered)) dispense();
-            powered = now;
+            if (pulse.sample(now)) dispense();
         });
     }
 

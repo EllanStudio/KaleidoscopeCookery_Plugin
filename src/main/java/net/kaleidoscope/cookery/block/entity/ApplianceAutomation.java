@@ -33,7 +33,7 @@ public final class ApplianceAutomation {
     }
 
     private int lastSignal = -1;
-    private Boolean powered;
+    private final RedstonePulse pulse = new RedstonePulse();
 
     public static void configure(boolean active) {
         enabled = active;
@@ -70,9 +70,7 @@ public final class ApplianceAutomation {
         Block block = world.getBlockAt(be.pos.x(), be.pos.y(), be.pos.z());
         if (!(device instanceof FruitBasketController)) {
             boolean now = block.isBlockPowered() || block.isBlockIndirectlyPowered();
-            boolean rising = Boolean.FALSE.equals(powered) && now;
-            powered = now;
-            if (rising) device.pulse(block);
+            if (pulse.sample(now)) device.pulse(block);
         }
         if (((world.getGameTime() + block.getX() * 3L + block.getZ()) & 7) == 0) {
             if (!pull(block, device)) collect(block, device);

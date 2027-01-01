@@ -1,0 +1,27 @@
+name: Check upgrade baseline and pack
+on:
+  workflow_dispatch:
+  push:
+    branches: [1.4.0-upgrade]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check production ancestry and standalone pack
+        run: |
+          git merge-base --is-ancestor 60a5d7fbe28b45de17cea5465f481c30d2b6b406 HEAD
+          python3 -m pip install --disable-pip-version-check PyYAML==6.0.3
+          python3 tools/check_pack.py
+  # Pushes already run build-plugin.yml. Manual runs also build the deliverables.
+  standalone:
+    if: github.event_name == 'workflow_dispatch'
+    needs: baseline
+    uses: ./.github/workflows/build-plugin.yml

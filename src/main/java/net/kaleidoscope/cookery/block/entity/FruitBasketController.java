@@ -4,6 +4,7 @@ import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.kaleidoscope.cookery.block.behavior.FruitBasketBehavior;
+import net.kaleidoscope.cookery.item.LunchBagContents;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
 import net.kaleidoscope.cookery.entity.cat.FruitBasketCatGoal;
 import net.kaleidoscope.cookery.util.DropUtils;
@@ -186,7 +187,9 @@ public final class FruitBasketController extends BlockEntityController implement
 
     // 放入 先合并到相同物品 再填空槽
     public int putOn(Item held) {
-        if (held.isEmpty() || held.id().equals(Key.of("kaleidoscopecookery:fruit_basket"))) {
+        if (held.isEmpty() || held.id().equals(Key.of("kaleidoscopecookery:fruit_basket"))
+                || LunchBagContents.isLunchBag(held) || LunchBagContents.isEatingForm(held)
+                || held.vanillaId().value().endsWith("shulker_box")) {
             return 0;
         }
         int remaining = held.count();

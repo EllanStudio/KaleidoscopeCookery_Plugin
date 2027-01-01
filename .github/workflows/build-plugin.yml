@@ -3,6 +3,7 @@ on:
   push:
     branches: [1.4.0-upgrade]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -49,11 +50,14 @@ jobs:
             -PplaceholderApiJar=.ci/papi.jar -PultimateAdvancementApiJar=.ci/ultimate.jar
       - name: Verify ABI and content
         run: |
+          python3 -m pip install --disable-pip-version-check PyYAML==6.0.3
+          python3 tools/check_pack.py
           python3 tools/verify.py
       - name: Archive tracked source and CraftEngine pack
         run: |
           mkdir -p dist
           cp build/libs/KaleidoscopeCookeryPlugin-*.jar dist/
+          cp README-UPGRADE.md dist/
           git archive --format=tar.gz --prefix=KaleidoscopeCookeryPlugin/ -o dist/KaleidoscopeCookeryPlugin-1.4.0-upgrade-src.tar.gz HEAD
           git archive --format=zip -o dist/kaleidoscopecookery-ce-pack.zip HEAD:Kaleidoscope kaleidoscopecookery
           (cd dist && sha256sum * > SHA256SUMS)

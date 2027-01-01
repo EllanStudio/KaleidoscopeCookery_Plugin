@@ -51,6 +51,12 @@ public final class FruitBasketBehavior extends BukkitBlockBehavior implements En
 
     private FruitBasketBehavior(BlockDefinition blockDefinition) {
         super(blockDefinition);
+        if (ApplianceAutomation.enabled()) {
+            // The existing onRemove packs the contents into the single dropped basket.
+            for (ImmutableBlockState state : blockDefinition.variantProvider().states()) {
+                state.settings().pushReaction(net.momirealms.craftengine.core.block.setting.PushReaction.DESTROY);
+            }
+        }
     }
 
     @Override

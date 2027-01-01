@@ -1,39 +1,8 @@
-## ⚠️ 分支说明（1.3.0-prod）
+# 森罗物语厨房 · 1.4.0-upgrade
 
-`1.3.0-prod` 保存杭州服生产插件 `KaleidoscopeCookeryPlugin-1.3.0.jar` 对应的 Java 源码。生产原件的 MD5 为 `1f04e5cfb288c273653743d228217c35`。该值用于识别线上原件，重新编译的 JAR 会因调试信息、字节码生成方式和打包元数据而有不同的摘要。
+本分支从 [1.3.0-prod](https://github.com/EllanStudio/KaleidoscopeCookery_Plugin/tree/1.3.0-prod) 升级到独立版 1.4.0-ellan.1，面向 CraftEngine 26.12.x 并兼顾 26.9.2。插件和完整内容包由 GitHub Actions 构建。
 
-本分支直接基于 [Nicoppara/KaleidoscopeCookery_Plugin 的 7a2f8427](https://github.com/Nicoppara/KaleidoscopeCookery_Plugin/commit/7a2f8427cbbdbd08d6ceef2e4b80ddc8536d1f23)（2026-10-07，版本 `1.3.0`）。请勿将本仓库的 `main`（2026-10-02，`40b96c8c`，版本 `1.1.8-ellan.1`）或上游于 2026-12-05 发布的 `1.3.0` 标签用作本分支的基线。
-
-### 生产补丁与原始备份
-
-以下改动均已合入 Java 源码。后续维护请直接修改源码并重新构建，无需再用 ASM 修改 class 文件。
-
-1. **2026-10-27 · 玩法事件**　新增 `KaleidoscopeGameplayEvent.java`，定义不可取消的 Bukkit 事件。`KaleidoscopeAdvancements.java` 先尝试记录进度，再在玩家和动作 ID 均非空时派发事件。监听器通过 `action()` 读取动作 ID。
-   - 原始源码包 `/root/ellan_build/kc-gameplay-event/kc-src.tgz`
-   - 补丁后 JAR `/mnt/data/admin/test263/backup-20261030/old-jars/KaleidoscopeCookeryPlugin-1.3.0.jar`
-2. **2026-11-07 · 垃圾桶旁观目标**　`TrashCanController.java` 的四处目标切换统一调用 `ellanSafeSpectatorTarget`，仅在玩家处于旁观模式时设置或清除目标。
-   - 饭袋补丁前的 JAR `/mnt/data/minecraft/survival/plugins/KaleidoscopeCookeryPlugin-1.3.0.jar.bak-lunchbag-20261207`
-3. **2026-12-07 · 饭袋食物判定**　`LunchBagContents.java` 的 `canAdd` 排除空物品和饭袋的收纳态、进食态，再检查 `minecraft:food` 组件。组件存在且不是 JSON null 时即可放入。
-   - 原始补丁 `/root/ellan_build/kc-lunchbag/Patch.java`
-   - 补丁前后备份 `/root/ellan_build/kc-lunchbag/prod-orig.jar`、`/root/ellan_build/kc-lunchbag/kc-lunchbag-patched.jar`
-
-### 构建生产分支
-
-使用 JDK 25 运行 Gradle，并确保工具链能找到 JDK 21 和 25。需要编译全部九套 NMS 适配。上游构建文件保留原样，默认命令为 `sh gradlew clean shadowJar`。
-
-若仓库无法解析 `net.momirealms:sparrow-reflection-proxy-scanner:1.1`，可在项目根目录运行以下命令，仅为此次构建排除这项源码未使用的 `compileOnly` 依赖。产物位于 `build/libs/KaleidoscopeCookeryPlugin-1.3.0.jar`。
-
-```sh
-init_script=$(mktemp --suffix=.gradle)
-cat > "$init_script" <<'GRADLE'
-gradle.beforeProject { p ->
-    p.configurations.configureEach {
-        exclude group: 'net.momirealms', module: 'sparrow-reflection-proxy-scanner'
-    }
-}
-GRADLE
-sh gradlew --no-configuration-cache -I "$init_script" clean shadowJar
-```
+请先阅读 [预发布安装与验收](README-UPGRADE.md) 及 [上游同步范围](docs/UPSTREAM-SYNC.md)。下方保留早期独立版手册供查阅，版本、构建、配置及交付范围以本分支升级说明为准。
 
 ---
 
