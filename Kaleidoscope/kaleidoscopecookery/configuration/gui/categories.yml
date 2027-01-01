@@ -20,6 +20,7 @@ categories:
     name: "<!i><white><l10n:category.kaleidoscopecookery.appliances>"
     icon: kaleidoscopecookery:stove
     list:
+      - kaleidoscopecookery:kitchen_shelf
       - kaleidoscopecookery:chopping_board
       - kaleidoscopecookery:enamel_basin
       - kaleidoscopecookery:new_millstone
@@ -48,6 +49,7 @@ categories:
     name: "<!i><white><l10n:category.kaleidoscopecookery.tools>"
     icon: kaleidoscopecookery:iron_kitchen_knife
     list:
+      - kaleidoscopecookery:recipe_binder
       - kaleidoscopecookery:iron_kitchen_knife
       - kaleidoscopecookery:gold_kitchen_knife
       - kaleidoscopecookery:diamond_kitchen_knife
@@ -139,6 +141,8 @@ categories:
     name: "<!i><white><l10n:category.kaleidoscopecookery.main_dishes>"
     icon: kaleidoscopecookery:dongpo_pork
     list:
+      - kaleidoscopecookery:hercules_ham_bat
+      - kaleidoscopecookery:pan_seared_monster_meat
       - kaleidoscopecookery:blaze_lamb_chop
       - kaleidoscopecookery:braised_fish
       - kaleidoscopecookery:chorus_fried_egg
@@ -335,6 +339,8 @@ categories:
     name: "<!i><white><l10n:category.kaleidoscopecookery.decorations>"
     icon: kaleidoscopecookery:straw_block
     list:
+      - kaleidoscopecookery:red_lantern
+      - kaleidoscopecookery:red_lantern_string
       - kaleidoscopecookery:oil_block
       - kaleidoscopecookery:chili_ristra
       - kaleidoscopecookery:straw_block

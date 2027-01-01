@@ -100,6 +100,21 @@ public class LunchBagListener implements Listener {
             return;
         }
 
+        // A vanilla bundle reaches its weight limit after a single potion. Handle deposits
+        // onto the bag in the personal inventory using our own 24-slot limit.
+        if (bagInSlot && event.getClick() == ClickType.RIGHT && cursor != null && !cursor.getType().isAir()
+                && event.getClickedInventory() instanceof org.bukkit.inventory.PlayerInventory) {
+            event.setCancelled(true);
+            Item bag = wrap(current.clone());
+            int added = LunchBagContents.add(bag, wrap(cursor.clone()));
+            if (added > 0) {
+                event.setCurrentItem(net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(bag));
+                ItemStack rest = cursor.clone();
+                rest.setAmount(cursor.getAmount() - added);
+                event.getView().setCursor(rest.getAmount() == 0 ? null : rest);
+            }
+            return;
+        }
         // 光标空 = 从袋里取出 放行 光标有东西 = 往袋里塞 交给领域类判
         // 手持袋子点别的物品 也是塞入
         boolean inserting = (bagInSlot && LunchBagContents.rejectsInsert(cursor))

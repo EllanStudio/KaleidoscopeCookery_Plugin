@@ -83,3 +83,5 @@ gameplay:
   quality-as-quantity: false
   # 厨具自动化会直接操作相邻漏斗，仅在允许这种物流的世界开启。修改后重启。
   automation: false
+  # 茶和面食效果涉及生物生成、矿物掉落与 PvP，旧服默认关闭。
+  food-effects: false

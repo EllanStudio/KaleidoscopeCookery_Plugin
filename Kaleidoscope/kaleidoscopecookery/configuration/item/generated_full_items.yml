@@ -227,7 +227,7 @@ items:
       item_name: "<!i><lang:item.kaleidoscopecookery.transmutation_lunch_bag>"
     texture: minecraft:item/custom/cook/transmutation_lunch_bag
     lore:
-      - "<!i><gray><lang:lore.kaleidoscopecookery.config_only.storage_transmutation>"
+      - "<!i><gray><lang:tooltip.kaleidoscopecookery.lunch_bag>"
     behavior:
       type: kaleidoscopecookery:transmutation_lunch_bag
 
@@ -248,7 +248,7 @@ items:
           sound: minecraft:entity.generic.eat
     texture: minecraft:item/custom/cook/transmutation_lunch_bag
     lore:
-      - "<!i><gray><lang:lore.kaleidoscopecookery.config_only.storage_transmutation>"
+      - "<!i><gray><lang:tooltip.kaleidoscopecookery.lunch_bag>"
 
   #镰刀
   kaleidoscopecookery:sickle:

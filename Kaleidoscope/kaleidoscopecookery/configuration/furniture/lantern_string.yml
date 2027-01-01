@@ -1,0 +1,123 @@
+# A single CE furniture owns all three lamps, the rope and both knots.
+items:
+  show:red_lantern:
+    model: kaleidoscopecookery:block/red_lantern
+  show:lantern_rope:
+    model: kaleidoscopecookery:block/lantern_rope
+  show:lantern_string:
+    model: kaleidoscopecookery:block/lantern_string
+  kaleidoscopecookery:red_lantern_string_anchor:
+    data:
+      item_name: "<!i><lang:item.kaleidoscopecookery.red_lantern_string_anchor>"
+    model: kaleidoscopecookery:block/lantern_knot
+  kaleidoscopecookery:red_lantern:
+    material: minecraft:nether_brick
+    data:
+      item_name: "<!i><lang:item.kaleidoscopecookery.red_lantern>"
+    texture: kaleidoscopecookery:item/red_lantern
+    behavior:
+      type: furniture_item
+      furniture: kaleidoscopecookery:red_lantern
+      rules:
+        ceiling:
+          rotation: four
+          alignment: center
+  kaleidoscopecookery:red_lantern_string:
+    material: minecraft:nether_brick
+    data:
+      item_name: "<!i><lang:item.kaleidoscopecookery.red_lantern_string>"
+    texture: kaleidoscopecookery:item/red_lantern_string
+    behavior:
+      type: furniture_item
+      furniture: kaleidoscopecookery:red_lantern_string
+      rules:
+        ceiling:
+          rotation: four
+          alignment: center
+furniture:
+  kaleidoscopecookery:red_lantern:
+    settings:
+      item: kaleidoscopecookery:red_lantern
+      hit_times: 1
+    loot:
+      template: default:loot_table/furniture
+      arguments:
+        item: kaleidoscopecookery:red_lantern
+    variants:
+      ceiling:
+        loot_spawn_offset: 0,-0.5,0
+        elements:
+          - item: show:red_lantern
+            position: 0,-0.4,0
+            display_transform: none
+            scale: 0.8
+        hitboxes:
+          - template: kaleidoscopecookery:hitbox/interaction
+            arguments:
+              position: 0,-1,0
+              width: 0.62
+              height: 1
+              interactive: true
+  kaleidoscopecookery:red_lantern_string:
+    settings:
+      item: kaleidoscopecookery:red_lantern_string
+      hit_times: 1
+    loot:
+      template: default:loot_table/furniture
+      arguments:
+        item: kaleidoscopecookery:red_lantern_string
+    variants:
+      ceiling:
+        loot_spawn_offset: 0,-0.5,0
+        elements:
+          - item: show:lantern_rope
+            position: -1,-0.14,0
+            display_transform: none
+            scale: 1
+          - item: show:lantern_rope
+            position: 0,-0.14,0
+            display_transform: none
+            scale: 1
+          - item: show:lantern_rope
+            position: 1,-0.14,0
+            display_transform: none
+            scale: 1
+          - item: kaleidoscopecookery:red_lantern_string_anchor
+            position: -1.5,0.26,0
+            display_transform: none
+            scale: 1
+          - item: kaleidoscopecookery:red_lantern_string_anchor
+            position: 1.5,0.26,0
+            display_transform: none
+            scale: 1
+          - item: show:lantern_string
+            position: -1,-0.16,0
+            display_transform: none
+            scale: 0.8
+          - item: show:lantern_string
+            position: 0,-0.16,0
+            display_transform: none
+            scale: 0.8
+          - item: show:lantern_string
+            position: 1,-0.16,0
+            display_transform: none
+            scale: 0.8
+        hitboxes:
+          - template: kaleidoscopecookery:hitbox/interaction
+            arguments:
+              position: -1,-1,0
+              width: 0.62
+              height: 1
+              interactive: true
+          - template: kaleidoscopecookery:hitbox/interaction
+            arguments:
+              position: 0,-1,0
+              width: 0.62
+              height: 1
+              interactive: true
+          - template: kaleidoscopecookery:hitbox/interaction
+            arguments:
+              position: 1,-1,0
+              width: 0.62
+              height: 1
+              interactive: true

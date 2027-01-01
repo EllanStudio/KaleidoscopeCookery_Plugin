@@ -74,6 +74,9 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin {
         saveDefaultConfig();
         net.kaleidoscope.cookery.block.entity.ApplianceAutomation.configure(
                 getConfig().getBoolean("gameplay.automation", false));
+        net.kaleidoscope.cookery.item.listener.CookeryEffects.configure(
+                getConfig().getBoolean("gameplay.food-effects", false));
+        getServer().getPluginManager().registerEvents(new net.kaleidoscope.cookery.item.listener.CookeryEffects(), this);
         ConsoleMessages.load(this);
         RecipeMenuConfig.load();
         ItemIcons.generate();

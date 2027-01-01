@@ -94,7 +94,10 @@ public final class LunchBagEating {
                     : net.kaleidoscope.cookery.recipe.DishCarriers.of(item.id());
             for (int j = 0; j < item.count(); j++) {
                 if (potion) drink(player, ItemStackUtils.getBukkitStack(item));
-                else applyNutrition(player, item);
+                else {
+                    applyNutrition(player, item);
+                    net.kaleidoscope.cookery.item.listener.CookeryEffects.afterMeal(player, item);
+                }
                 if (carrier != null) InventoryUtils.give(cePlayer, InventoryUtils.createOrEmpty(carrier));
             }
         }

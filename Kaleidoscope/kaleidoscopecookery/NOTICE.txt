@@ -4,3 +4,9 @@ Original project: https://github.com/KaleidoscopeMods/KaleidoscopeCookery
 Adapted for the CraftEngine content pack. See LICENSE-ASSETS.txt for the CC BY-NC-SA 4.0 terms.
 
 Fruit skewer item textures and original item names are from Kaleidoscope Cookery 1.7.0, commit 4ea0dea201001d7afb2741a92d3f057a3383cd0f. The skewer textures are unmodified.
+
+Standalone content base: Nicoppara/KaleidoscopeCookery_Plugin, release 1.4.0.
+Winter dish, shelf, binder and lantern media adapted from the Cookery 1.7.7 CE distribution.
+Names, descriptions and recipe data adapted from KaleidoscopeMods/KaleidoscopeCookery dc640f8f.
+Adjustments include the horizontal rope model, inventory controls, CE model references,
+staged furniture, recipes and translation keys. See LICENSE-ASSETS.txt (CC BY-NC-SA 4.0).
