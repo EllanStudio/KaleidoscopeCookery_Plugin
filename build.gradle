@@ -11,7 +11,7 @@ def nmsVersions = [
         nmsV121R5: [path: 'v1_21_R5', dependency: '1.21.8-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
         nmsV121R6: [path: 'v1_21_R6', dependency: '1.21.10-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
         nmsV121R7: [path: 'v1_21_R7', dependency: '1.21.11-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
-        nmsV261R1: [path: 'v26_1_R1', dependency: '26.1-R0.1-SNAPSHOT', javaVersion: 25],
+        nmsV261R1: [path: 'v26_1_R1', dependency: '26.1.2-R0.1-SNAPSHOT', javaVersion: 25],
         nmsV263R1: [path: 'v26_3_R1', dependency: '26.3-R0.1-SNAPSHOT', javaVersion: 25],
         nmsV262R1: [path: 'v26_2_R1', dependency: '26.2-R0.1-SNAPSHOT', javaVersion: 25],
 ]
@@ -23,7 +23,7 @@ repositories {
     mavenCentral()
     maven {
         url = "https://repo.codemc.io/repository/nms/"
-        content { includeModule("org.spigotmc", "spigot") }
+        content { includeGroup("org.spigotmc") }
     }
     maven {
         url = "https://repo.momirealms.net/releases/"
