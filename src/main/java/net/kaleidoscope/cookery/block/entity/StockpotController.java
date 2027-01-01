@@ -50,7 +50,41 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-public class StockpotController extends BlockEntityController {
+public class StockpotController extends BlockEntityController implements ApplianceAutomation.Device {
+    private final ApplianceAutomation automation = new ApplianceAutomation();
+
+    @Override
+    public int signal() {
+        return switch (stage) {
+            case PUT_SOUP_BASE -> 0;
+            case PUT_INGREDIENT -> 1 + ingredients.size();
+            case COOKING -> 12;
+            case FINISHED -> 15;
+        };
+    }
+
+    @Override
+    public boolean accept(Item one) {
+        return stage == StockpotStage.PUT_INGREDIENT && !hasLid()
+                && net.kaleidoscope.cookery.recipe.ApplianceFoodRegistry.instance()
+                        .isAllowed(ApplianceType.STOCKPOT, one.id()) && addIngredient(one);
+    }
+
+    public boolean dispenseLid(Item one) {
+        if (!one.id().equals(behavior.lidItem) || behavior.getHasLidProperty() == null || !addLid(one)) return false;
+        BlockStates.sync(blockEntity, BlockStates.with(blockEntity.blockState, behavior.getHasLidProperty(), true));
+        return true;
+    }
+
+    @Override
+    public void pulse(org.bukkit.block.Block block) {
+        if (!hasLid() || lidItem.isEmpty()) return;
+        Item lid = removeLid();
+        BlockStates.sync(blockEntity, BlockStates.with(blockEntity.blockState, behavior.getHasLidProperty(), false));
+        block.getWorld().dropItem(block.getLocation().add(0.5, 1.1, 0.5),
+                net.momirealms.craftengine.bukkit.util.ItemStackUtils.getBukkitStack(lid));
+    }
+
     public static final int MAX_INGREDIENTS = 9;
     private static final int ANIM_INTERVAL = 4;
     private static final Key[] STOCKPOT_SOUNDS = {
@@ -182,6 +216,7 @@ public class StockpotController extends BlockEntityController {
     }
 
     public void tick() {
+        automation.tick(blockEntity, this);
         if (stage == StockpotStage.COOKING && cookingPlan == null) {
             cookingPlan = matchCookingPlan(behavior.cookingTime)
                     .withWorkRequired(Math.max(1, currentTick));

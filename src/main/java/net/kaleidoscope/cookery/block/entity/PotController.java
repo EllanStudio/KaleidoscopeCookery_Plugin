@@ -52,7 +52,36 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-public class PotController extends BlockEntityController {
+public class PotController extends BlockEntityController implements ApplianceAutomation.Device {
+    private final ApplianceAutomation automation = new ApplianceAutomation();
+
+    @Override
+    public int signal() {
+        return switch (stage) {
+            case IDLE -> hasOil ? 1 + ingredients.size() : 0;
+            case COOKING -> 12;
+            case BURNT -> 14;
+            case DONE -> 15;
+        };
+    }
+
+    @Override
+    public boolean accept(Item one) {
+        if (stage != PotStage.IDLE || animating || !hasHeatBelow()) return false;
+        if (one.id().equals(behavior.oilItem)) {
+            if (hasOil) return false;
+            setHasOil(true);
+            blockEntity.world.blockEntityChanged(blockEntity.pos);
+            return true;
+        }
+        return hasOil && addIngredient(one, true, null);
+    }
+
+    @Override
+    public void pulse(org.bukkit.block.Block block) {
+        stirFry(hasHeatBelow(), null);
+    }
+
     static final int MAX_INGREDIENTS = 9;
     private static final String DATA_KEY = "kaleidoscopecookery:cooking_pot";
     private static final String K_DATA_VERSION = "data_version";
@@ -121,6 +150,7 @@ public class PotController extends BlockEntityController {
     }
 
     public void tick() {
+        automation.tick(blockEntity, this);
         if (stage == PotStage.IDLE) return;
 
         // 翻炒逻辑随已加载厨具 tick，展示任务/玩家追踪不能取消出锅判定。

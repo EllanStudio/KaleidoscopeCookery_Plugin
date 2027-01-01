@@ -1,5 +1,8 @@
 package net.kaleidoscope.cookery.block.entity;
 
+import net.momirealms.craftengine.core.world.CEWorld;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.kaleidoscope.cookery.block.behavior.FruitBasketBehavior;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
 import net.kaleidoscope.cookery.entity.cat.FruitBasketCatGoal;
@@ -35,7 +38,45 @@ import java.util.List;
 import java.util.function.Consumer;
 
 // 果篮方块实体 8 槽存物 放/取/破坏
-public final class FruitBasketController extends BlockEntityController {
+public final class FruitBasketController extends BlockEntityController implements ApplianceAutomation.Device {
+    private final ApplianceAutomation automation = new ApplianceAutomation();
+
+    @Override
+    public int signal() {
+        double fullness = 0;
+        for (Item item : items) {
+            if (!ItemUtils.isEmpty(item)) fullness += (double) item.count() / item.maxStackSize();
+        }
+        return fullness == 0 ? 0 : Math.min(15, 1 + (int) (14 * fullness / SLOTS));
+    }
+
+    @Override
+    public boolean accept(Item one) {
+        return putOn(one) == 1;
+    }
+
+    Item peekOne() {
+        for (int i = SLOTS - 1; i >= 0; --i) {
+            if (!items[i].isEmpty()) return items[i].copyWithCount(1);
+        }
+        return Item.empty();
+    }
+
+    void consumeOne() {
+        for (int i = SLOTS - 1; i >= 0; --i) {
+            if (items[i].isEmpty()) continue;
+            items[i] = items[i].count() == 1 ? Item.empty() : items[i].copyWithCount(items[i].count() - 1);
+            refresh();
+            return;
+        }
+    }
+
+    @Override
+    public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return ApplianceAutomation.enabled()
+                ? createTickerHelper((w, pos, blockState, controller) -> automation.tick(blockEntity, this)) : null;
+    }
+
     private static final int SLOTS = 8;
     private static final String DATA_KEY = "kaleidoscopecookery:fruit_basket";
     private static final String K_DATA_VERSION = "data_version";
@@ -145,7 +186,7 @@ public final class FruitBasketController extends BlockEntityController {
 
     // 放入 先合并到相同物品 再填空槽
     public int putOn(Item held) {
-        if (held.isEmpty()) {
+        if (held.isEmpty() || held.id().equals(Key.of("kaleidoscopecookery:fruit_basket"))) {
             return 0;
         }
         int remaining = held.count();

@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.block.behavior;
 
+import net.kaleidoscope.cookery.block.entity.ApplianceAutomation;
 import net.kaleidoscope.cookery.block.entity.FruitBasketController;
 import net.kaleidoscope.cookery.nms.NmsBridgeProvider;
 import net.kaleidoscope.cookery.util.InteractGuard;
@@ -36,6 +37,16 @@ public final class FruitBasketBehavior extends BukkitBlockBehavior implements En
     private static final Key TAKE_SOUND = Key.of("minecraft:entity.item_frame.remove_item");
 
     private int controllerId;
+
+    @Override
+    public boolean hasAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.enabled();
+    }
+
+    @Override
+    public int getAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.comparator(args, FruitBasketController.class, controllerId);
+    }
     private Property<Direction> facingProperty;
 
     private FruitBasketBehavior(BlockDefinition blockDefinition) {
@@ -103,8 +114,9 @@ public final class FruitBasketBehavior extends BukkitBlockBehavior implements En
         Item itemInHand = player.getItemInHand(hand);
 
         return blockEntity.controller.let(FruitBasketController.class, this.controllerId, controller -> {
-            // 潜行 取出
-            if (player.isSecondaryUseActive()) {
+            // Empty hand retrieves. Sneaking with a block leaves placement to the server.
+            if (player.isSecondaryUseActive() && !itemInHand.isEmpty()) return InteractionResult.PASS;
+            if (itemInHand.isEmpty()) {
                 Item taken = controller.takeOut();
                 if (taken.isEmpty()) {
                     return InteractionResult.PASS;

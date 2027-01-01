@@ -114,7 +114,7 @@ def inputs(version):
                                    Path(".ci/versions.json")).read_bytes())
     files = [f for v in versions for f in v["files"]
              if re.search(rf"(?<![.\d]){re.escape(version)}(?![.\d])(?:\.jar|$)", f["filename"])
-             and "paper" in f["filename"].lower()]
+             and f["filename"].startswith(("craft-engine-plugin-", "craft-engine-paper-plugin-"))]
     assert files, [(v["version_number"], [f["filename"] for f in v["files"]])
                    for v in versions if version in v["version_number"]]
     f = files[0]
@@ -132,6 +132,8 @@ def check(plugin, version, paths):
             files.update(load(z, CE))
 
     def resolve(owner, signature):
+        if owner == "java/lang/Enum" and signature in {("ordinal", "()I"), ("name", "()Ljava/lang/String;")}:
+            return 0x11
         if owner not in files:
             return None
         if owner not in cache:

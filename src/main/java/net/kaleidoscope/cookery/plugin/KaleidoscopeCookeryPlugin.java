@@ -72,6 +72,8 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin {
         instance = this;
         warmUpShutdownClasses();
         saveDefaultConfig();
+        net.kaleidoscope.cookery.block.entity.ApplianceAutomation.configure(
+                getConfig().getBoolean("gameplay.automation", false));
         ConsoleMessages.load(this);
         RecipeMenuConfig.load();
         ItemIcons.generate();
@@ -105,6 +107,7 @@ public final class KaleidoscopeCookeryPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PaddyTillListener(), this);
         getServer().getPluginManager().registerEvents(new DisplayTrackingListener(), this);
         getServer().getPluginManager().registerEvents(new LunchBagListener(), this);
+        getServer().getPluginManager().registerEvents(new net.kaleidoscope.cookery.block.listener.CookwareDispenseListener(), this);
         getServer().getPluginManager().registerEvents(new net.kaleidoscope.cookery.item.listener.RecipeBinderListener(), this);
         getServer().getPluginManager().registerEvents(new CraftEngineRegistryCheckListener(this), this);
         if (FoliaUtil.isFolia()) {

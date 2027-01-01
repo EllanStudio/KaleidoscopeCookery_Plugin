@@ -4,6 +4,7 @@ import net.kaleidoscope.cookery.api.KaleidoscopeAdvancements;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
+import net.kaleidoscope.cookery.block.entity.ApplianceAutomation;
 import net.kaleidoscope.cookery.block.entity.StockpotController;
 import net.kaleidoscope.cookery.block.entity.StockpotStage;
 import net.kaleidoscope.cookery.block.entity.render.TrackedPlayers;
@@ -69,6 +70,16 @@ public final class StockpotBehavior extends BukkitBlockBehavior implements Entit
     private static final AtomicBoolean CHAIN_SUPPORT_WARNED = new AtomicBoolean();
     public static final BlockBehaviorFactory<StockpotBehavior> FACTORY = new Factory();
     private int controllerId;
+
+    @Override
+    public boolean hasAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.enabled();
+    }
+
+    @Override
+    public int getAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.comparator(args, StockpotController.class, controllerId);
+    }
     private Property<Boolean> hasLidProperty;
     private Property<Boolean> hasBaseProperty;
     private Property<Boolean> hasChainsProperty;

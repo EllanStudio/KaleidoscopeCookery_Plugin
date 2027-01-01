@@ -2,6 +2,7 @@ package net.kaleidoscope.cookery.block.behavior;
 
 import net.kaleidoscope.cookery.api.KaleidoscopeAdvancements;
 import net.kaleidoscope.cookery.block.entity.PotStage;
+import net.kaleidoscope.cookery.block.entity.ApplianceAutomation;
 import net.kaleidoscope.cookery.block.entity.PotController;
 
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
@@ -69,6 +70,16 @@ public final class PotBehavior extends BukkitBlockBehavior implements EntityBloc
     private static final Key SOUND_ADD_INGREDIENT = Key.of("minecraft:block.lantern.place");
 
     private int controllerId;
+
+    @Override
+    public boolean hasAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.enabled();
+    }
+
+    @Override
+    public int getAnalogOutputSignal(Object thisBlock, Object[] args) {
+        return ApplianceAutomation.comparator(args, PotController.class, controllerId);
+    }
     private Property<Boolean> hasBaseProperty;
     private Property<Boolean> hasOilProperty;
     private Property<Direction> facingProperty;
