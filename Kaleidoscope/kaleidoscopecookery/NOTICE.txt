@@ -1,0 +1,6 @@
+Kaleidoscope Cookery content for CraftEngine
+Gameplay media and original game text: Kaleidoscope Official Production Team.
+Original project: https://github.com/KaleidoscopeMods/KaleidoscopeCookery
+Adapted for the CraftEngine content pack. See LICENSE-ASSETS.txt for the CC BY-NC-SA 4.0 terms.
+
+Fruit skewer item textures and original item names are from Kaleidoscope Cookery 1.7.0, commit 4ea0dea201001d7afb2741a92d3f057a3383cd0f. The skewer textures are unmodified.
