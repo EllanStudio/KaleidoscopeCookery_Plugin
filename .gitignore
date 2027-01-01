@@ -4,7 +4,7 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 
 # 测试与验收资料在仓库外单独保存
-/src/test/
+# Unit tests are tracked.
 /verification/
 
 # 构建产物
@@ -27,26 +27,7 @@ bin/
 # VS Code
 .vscode/
 
-# CraftEngine 基础内容随完整包发布，仓库保留插件更新所需的增补文件
-/Kaleidoscope/*
-!/Kaleidoscope/*/
-/Kaleidoscope/*/*
-!/Kaleidoscope/*/pack.yml
-!/Kaleidoscope/kaleidoscopecookery/configuration/
-/Kaleidoscope/kaleidoscopecookery/configuration/*
-!/Kaleidoscope/kaleidoscopecookery/configuration/advancements.yml
-!/Kaleidoscope/kaleidoscopecookery/configuration/fruit_skewers.yml
-!/Kaleidoscope/kaleidoscopecookery/configuration/fruit_skewer_languages.yml
-!/Kaleidoscope/asset_sources/recipe_quality_hint.svg
-!/Kaleidoscope/kaleidoscopecookery/configuration/gui/
-/Kaleidoscope/kaleidoscopecookery/configuration/gui/*
-!/Kaleidoscope/kaleidoscopecookery/configuration/gui/recipe_menu_hint.yml
-!/Kaleidoscope/kaleidoscopecookery/resourcepack/
-/Kaleidoscope/kaleidoscopecookery/resourcepack/**
-!/Kaleidoscope/kaleidoscopecookery/resourcepack/**/
-!/Kaleidoscope/kaleidoscopecookery/resourcepack/assets/kaleidoscopecookery/textures/gui/recipe_quality_hint.png
-!/Kaleidoscope/kaleidoscopecookery/resourcepack/assets/kaleidoscopecookery/textures/item/skewers/*.png
-
+# Ship the standalone CraftEngine distribution with the source.
 # 本地配置 / 凭据
 .claude/settings.local.json
 

@@ -35,8 +35,8 @@ public final class NmsBridgeProvider {
     }
 
     private static String implementationClassName(String version) {
-        // 26.3 retains the entity, block-property and packet bindings used by 26.2.
-        if (version.startsWith("26.2") || version.startsWith("26.3")) {
+        if (version.startsWith("26.3")) return name("v26_3_R1", "NmsV26_3_R1");
+        if (version.startsWith("26.2")) {
             return name("v26_2_R1", "NmsV26_2_R1");
         }
         if (version.startsWith("26.1")) return name("v26_1_R1", "NmsV26_1_R1");

@@ -11,33 +11,27 @@ def nmsVersions = [
         nmsV121R5: [path: 'v1_21_R5', dependency: '1.21.8-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
         nmsV121R6: [path: 'v1_21_R6', dependency: '1.21.10-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
         nmsV121R7: [path: 'v1_21_R7', dependency: '1.21.11-R0.1-SNAPSHOT', classifier: 'remapped-mojang'],
-        nmsV261R1: [path: 'v26_1_R1', dependency: '26.1.2-R0.1-SNAPSHOT', javaVersion: 25],
+        nmsV261R1: [path: 'v26_1_R1', dependency: '26.1-R0.1-SNAPSHOT', javaVersion: 25],
+        nmsV263R1: [path: 'v26_3_R1', dependency: '26.3-R0.1-SNAPSHOT', javaVersion: 25],
         nmsV262R1: [path: 'v26_2_R1', dependency: '26.2-R0.1-SNAPSHOT', javaVersion: 25],
 ]
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').get()
 
 repositories {
-    // Spigot BuildTools installs the version-specific NMS dependencies here.
-    mavenLocal()
     mavenCentral()
     maven {
-        name = "papermc-repo"
-        url = "https://repo.papermc.io/repository/maven-public/"
-    }
-    maven {
-        name = "codemc-nms"
         url = "https://repo.codemc.io/repository/nms/"
-    }
-    maven {
-        name = "xenondevsReleases"
-        url = "https://repo.xenondevs.xyz/releases"
+        content { includeModule("org.spigotmc", "spigot") }
     }
     maven {
         url = "https://repo.momirealms.net/releases/"
+        content { includeGroup("net.momirealms") }
     }
+    maven { url = "https://libraries.minecraft.net/"; content { includeGroup("com.mojang") } }
     maven {
-        url = "https://repo.momirealms.net/snapshots/"
+        url = "https://repo.papermc.io/repository/maven-public/"
+        content { excludeGroup("net.momirealms"); excludeModule("org.spigotmc", "spigot") }
     }
     maven {
         name = "placeholderapi"
@@ -67,24 +61,31 @@ dependencies {
         compileOnly('com.frengor:ultimateadvancementapi:2.8.1') { transitive = false }
     }
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    compileOnly("net.momirealms:craft-engine-bukkit:${craftEngineVersion}")
-    compileOnly("net.momirealms:craft-engine-core:${craftEngineVersion}")
+    compileOnly("net.momirealms:craft-engine-bukkit:${craftEngineVersion}") { transitive = false }
+    compileOnly("net.momirealms:craft-engine-core:${craftEngineVersion}") { transitive = false }
     // The published Core API includes CraftEngine's relocated Adventure classes.
-    compileOnly("net.momirealms:craft-engine-bukkit-proxy:${craftEngineVersion}")
-    compileOnly("net.momirealms:craft-engine-nms-helper-mojmap:1.0.234")
-    compileOnly("net.momirealms:craft-engine-nms-helper:1.0.234")
+    compileOnly("net.momirealms:craft-engine-bukkit-proxy:${craftEngineVersion}") { transitive = false }
+    compileOnly("net.momirealms:craft-engine-nms-helper-mojmap:1.0.234") { transitive = false }
+    compileOnly("net.momirealms:craft-engine-nms-helper:1.0.234") { transitive = false }
     compileOnly("io.netty:netty-all:4.1.100.Final")
     compileOnly("com.mojang:datafixerupper:8.0.16")
-    compileOnly("net.momirealms:sparrow-util:0.112")
-    compileOnly("net.momirealms:sparrow-nbt:0.18.8")
-    compileOnly("net.momirealms:sparrow-nbt-legacy-codec:0.18.8")
-    compileOnly("net.momirealms:sparrow-nbt-codec:0.18.4")
-    compileOnly("net.momirealms:sparrow-nbt-adventure:0.18.4")
-    compileOnly("net.momirealms:sparrow-heart:0.69")
-    compileOnly("net.momirealms:sparrow-metadata:1.13")
-    compileOnly("net.momirealms:sparrow-reflection:0.31")
-    compileOnly("me.clip:placeholderapi:2.11.6")
-    implementation("net.momirealms:antigrieflib:1.0.11")
+    compileOnly("net.momirealms:sparrow-util:0.112") { transitive = false }
+    compileOnly("net.momirealms:sparrow-nbt:0.18.8") { transitive = false }
+    compileOnly("net.momirealms:sparrow-nbt-legacy-codec:0.18.8") { transitive = false }
+    compileOnly("net.momirealms:sparrow-nbt-codec:0.18.4") { transitive = false }
+    compileOnly("net.momirealms:sparrow-nbt-adventure:0.18.4") { transitive = false }
+    compileOnly("net.momirealms:sparrow-heart:0.69") { transitive = false }
+    compileOnly("net.momirealms:sparrow-metadata:1.13") { transitive = false }
+    compileOnly("net.momirealms:sparrow-reflection:0.31") { transitive = false }
+    if (providers.gradleProperty('placeholderApiJar').isPresent()) {
+        compileOnly(files(providers.gradleProperty('placeholderApiJar').get()))
+    } else {
+        compileOnly("me.clip:placeholderapi:2.11.6")
+    }
+    implementation("net.momirealms:antigrieflib:1.0.11") { transitive = false }
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     implementation("org.bstats:bstats-bukkit:3.2.1")
 
     nmsVersions.each { sourceSetName, version ->
@@ -150,4 +151,8 @@ processResources {
     filesMatching('plugin.yml') {
         expand props
     }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }
