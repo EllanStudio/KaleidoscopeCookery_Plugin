@@ -379,7 +379,7 @@ public class TrashCanController extends FurnitureController {
         addTeleportBlocker(player);
         FoliaUtil.runLater(() -> {
             if (occupied && player.isOnline() && cam.isValid()) {
-                player.setSpectatorTarget(cam);
+                ellanSafeSpectatorTarget(player, cam);
             }
         }, null, 1L, player);
 
@@ -688,7 +688,7 @@ public class TrashCanController extends FurnitureController {
             org.bukkit.entity.Player bp = Bukkit.getPlayer(id);
             if (bp != null) {
                 removeTeleportBlocker(bp);
-                bp.setSpectatorTarget(null);
+                ellanSafeSpectatorTarget(bp, null);
                 // 必须先摘改写器 否则还原包会被自己改写回假头盔
                 removeHelmetRewriter(bp);
                 clearFakeHelmet(bp);
@@ -744,7 +744,7 @@ public class TrashCanController extends FurnitureController {
         if (gameModeName == null) {
             return;
         }
-        player.setSpectatorTarget(null);
+        ellanSafeSpectatorTarget(player, null);
         try {
             player.setGameMode(GameMode.valueOf(gameModeName));
         } catch (IllegalArgumentException ignored) {
@@ -774,7 +774,7 @@ public class TrashCanController extends FurnitureController {
         this.occupancyId++;
         this.occupantId = null;
         removeTeleportBlocker(player);
-        player.setSpectatorTarget(null);
+        ellanSafeSpectatorTarget(player, null);
         removeHelmetRewriter(player);
         clearFakeHelmet(player);
         if (camera != null) {
@@ -990,5 +990,11 @@ public class TrashCanController extends FurnitureController {
             }
         }
         element.refreshItems();
+    }
+
+    private static void ellanSafeSpectatorTarget(org.bukkit.entity.Player player, Entity entity) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setSpectatorTarget(entity);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package net.kaleidoscope.cookery.item;
 
+import com.google.gson.JsonElement;
 import net.kaleidoscope.cookery.util.BlockEntityNbt;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.item.BukkitItemManager;
@@ -9,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import net.kaleidoscope.cookery.util.InventoryUtils;
 import net.momirealms.craftengine.bukkit.item.DataComponentTypes;
 import net.momirealms.craftengine.core.item.Item;
+import net.momirealms.craftengine.core.item.component.DataComponentKeys;
 import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.util.ItemUtils;
 import net.momirealms.craftengine.core.util.Key;
@@ -55,9 +57,13 @@ public final class LunchBagContents {
         return target;
     }
 
-    // 当前仅接收熟牛肉
+    // 接收任意食物（带 minecraft:food 组件），但不接收饭袋自身
     public static boolean canAdd(Item food) {
-        return ItemMatch.is(food, ItemKeys.COOKED_BEEF);
+        if (ItemUtils.isEmpty(food) || isLunchBag(food) || isEatingForm(food)) {
+            return false;
+        }
+        JsonElement foodComp = food.getComponentAsJson(DataComponentTypes.byId(DataComponentKeys.FOOD));
+        return foodComp != null && !foodComp.isJsonNull();
     }
 
     // 底材是原版 minecraft:bundle 原版有多条塞入路径 逐个事件去拦容易漏

@@ -1,6 +1,8 @@
 package net.kaleidoscope.cookery.api;
 
+import net.kaleidoscope.cookery.api.event.KaleidoscopeGameplayEvent;
 import net.kaleidoscope.cookery.plugin.KaleidoscopeCookeryPlugin;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /** Call only after the corresponding action has succeeded. Unknown events are ignored. */
@@ -11,6 +13,9 @@ public final class KaleidoscopeAdvancements {
         KaleidoscopeCookeryPlugin plugin = KaleidoscopeCookeryPlugin.instance();
         if (plugin != null && player != null) {
             plugin.recordAdvancementEvent(player, event);
+        }
+        if (player != null && event != null) {
+            Bukkit.getPluginManager().callEvent(new KaleidoscopeGameplayEvent(player, event));
         }
     }
 
